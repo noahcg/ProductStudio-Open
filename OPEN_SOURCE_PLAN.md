@@ -8,13 +8,13 @@ Ship a single-user web app that runs on localhost, starts with an empty workspac
 
 ## Staged so far
 
-The web snapshot starts from original commit `87bb68a`. It has a blank local workspace, a separate fictional demo, per-project GitHub configuration, loopback defaults, a quickstart, and a CI workflow. Desktop packaging, founder artwork, and the Supabase deployment files are deferred.
+The web snapshot starts from original commit `87bb68a`. It has the original stacked-card mark and favicon, a blank local workspace, a separate fictional demo, per-project GitHub configuration, loopback defaults, a quickstart, and a CI workflow. Desktop packaging and the Supabase deployment files are deferred.
 
 The CI workflow runs a headless Chromium check after the production build. It exercises a fresh localhost workspace without integration credentials, verifies that a product, project, and task appear immediately after saving, restarts the server and opens the saved task, then verifies that edits in the fictional demo leave the saved workspace intact.
 
 ## Remaining release work
 
-- [x] **Review the release contents.** Recorded the provenance of the source, favicon, and time-of-day studio backgrounds, along with dependency notices. [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [x] **Review the release contents.** Recorded the provenance of the source, header logo, favicon, and time-of-day studio backgrounds, along with dependency notices. [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [x] **Fix the Products page refresh after saves.** Products shows confirmed records while the route refreshes and releases save controls when the write completes. The production browser check verifies creation, edits, and deletions without a reload.
 - [x] **Document optional integrations.** The guide covers credentials, minimum permissions, data sent, and how to disable each service. [Integration guide](docs/integrations.md)
 - [x] **Select and add the MIT license.** [License](LICENSE)

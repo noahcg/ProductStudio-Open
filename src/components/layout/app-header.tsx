@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Layers } from "lucide-react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
@@ -59,13 +59,22 @@ export function AppHeader({
         {/* Logo */}
         <Link
           href="/"
-          className="brand-mark relative isolate flex shrink-0 items-center gap-1.5 lg:gap-3"
+          className="flex shrink-0 items-center gap-1.5 lg:gap-3"
           aria-label="Product Studio home"
         >
-          <span className="grid size-9 place-items-center rounded-lg border border-line bg-surface text-accent" aria-hidden="true">
-            <Layers size={20} />
+          <Image
+            src="/images/ng-studio-cards.png"
+            alt=""
+            width={530}
+            height={600}
+            loading="eager"
+            unoptimized
+            className="h-10 w-auto lg:h-[60px]"
+          />
+          <span className="brand-divider h-7 w-px shrink-0 lg:h-10" aria-hidden="true" />
+          <span className="brand-name text-[15px] font-extrabold tracking-tight lg:text-[19px]">
+            Product Studio
           </span>
-          <span className="brand-name text-[15px] font-extrabold tracking-tight lg:text-[19px]">Product Studio</span>
         </Link>
 
         <AppNavigation pathname={pathname} className="mx-auto hidden items-center md:flex xl:gap-1" />
