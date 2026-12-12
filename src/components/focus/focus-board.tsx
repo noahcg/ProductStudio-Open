@@ -1,7 +1,7 @@
 "use client";
 
 import type { Appointment } from "@/lib/domain/appointment";
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Check,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { Task, TaskInput, TaskStatus, Product, ProductInput, Project, ProjectInput, Milestone, Domain } from "@/lib/domain";
 import type { ProjectHealth } from "@/lib/health/engine";
+import { now } from "@/lib/clock";
 import type { VercelProjectStatus } from "@/lib/integrations/vercel/types";
 import type { SupabaseProjectStatus } from "@/lib/integrations/supabase/types";
 import { taskStats } from "@/lib/tasks/stats";
@@ -51,6 +52,15 @@ type OptimisticAction =
   | { type: "add"; task: Task }
   | { type: "update"; task: Task }
   | { type: "remove"; id: string };
+
+function previewTaskChange(tasks: Task[], change: OptimisticAction | null): Task[] {
+  switch (change?.type) {
+    case "add": return [...tasks, change.task];
+    case "update": return tasks.map((task) => task.id === change.task.id ? change.task : task);
+    case "remove": return tasks.filter((task) => task.id !== change.id);
+    default: return tasks;
+  }
+}
 
 type TaskModal = { mode: "closed" } | { mode: "new"; date?: string } | { mode: "edit"; task: Task };
 type ProjectModal = { mode: "closed" } | { mode: "new" } | { mode: "edit"; project: Project };
@@ -136,23 +146,16 @@ function ProductWorkspace({
   const [productModal, setProductModal] = useState<"new" | Product | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [projectError, setProjectError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const saving = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [taskPreview, setTaskPreview] = useState<OptimisticAction | null>(null);
 
   const linkedProject = projects.find((project) => project.id === projectIdFromUrl);
   const activeProductId = [selectedProductId, productIdFromUrl, linkedProject?.productId, persistedProductId]
     .find((id) => products.some((product) => product.id === id))
     ?? projects[0]?.productId ?? products[0]?.id ?? "";
 
-  const [optimistic, applyOptimistic] = useOptimistic(tasks, (state: Task[], a: OptimisticAction) => {
-    switch (a.type) {
-      case "add":
-        return [...state, a.task];
-      case "update":
-        return state.map((t) => (t.id === a.task.id ? a.task : t));
-      case "remove":
-        return state.filter((t) => t.id !== a.id);
-    }
-  });
+  const optimistic = previewTaskChange(tasks, taskPreview);
 
   const projectsForProduct = projects.filter((p) => p.productId === activeProductId);
   const selectedProduct = products.find((p) => p.id === activeProductId);
@@ -171,6 +174,22 @@ function ProductWorkspace({
   const selectedDeployment = vercel[effectiveSelectedId];
   const selectedSupabase = supabase[effectiveSelectedId];
 
+  async function save(action: () => Promise<void>, showError: (message: string) => void, preview: OptimisticAction | null = null) {
+    if (saving.current) return;
+    saving.current = true;
+    setPending(true);
+    setTaskPreview(preview);
+    try {
+      await action();
+    } catch (error) {
+      showError(error instanceof Error ? error.message : "The change could not be saved.");
+    } finally {
+      saving.current = false;
+      setTaskPreview(null);
+      setPending(false);
+    }
+  }
+
   function close() {
     setTaskModal({ mode: "closed" });
     setError(null);
@@ -185,54 +204,45 @@ function ProductWorkspace({
       milestoneId: editing ? editing.milestoneId : milestone?.id,
       ...fields,
     };
-    startTransition(async () => {
-      if (editing) {
-        applyOptimistic({ type: "update", task: { ...editing, ...input } });
-        const res = await updateTaskAction(editing.id, input);
-        if (!res.ok) return setError(res.error);
-        confirmTask(res.task.id, res.task);
-      } else {
-        applyOptimistic({
-          type: "add",
-          task: { id: `optimistic-${Date.now()}`, createdAt: new Date().toISOString(), ...input },
-        });
-        const res = await createTaskAction(input);
-        if (!res.ok) return setError(res.error);
-        confirmTask(res.task.id, res.task);
-      }
+    const preview: OptimisticAction = editing
+      ? { type: "update", task: { ...editing, ...input } }
+      : { type: "add", task: { id: "optimistic-task", createdAt: now().toISOString(), ...input } };
+    void save(async () => {
+      const res = editing ? await updateTaskAction(editing.id, input) : await createTaskAction(input);
+      if (!res.ok) return setError(res.error);
+      setTaskPreview(null);
+      confirmTask(res.task.id, res.task);
       close();
-    });
+    }, setError, preview);
   }
 
   function setStatus(task: Task, status: TaskStatus) {
     setError(null);
-    startTransition(async () => {
-      applyOptimistic({
-        type: "update",
-        task: { ...task, status, completedAt: status === "completed" ? new Date().toISOString() : undefined },
-      });
+    void save(async () => {
       const res = await setTaskStatusAction(task.id, status);
       if (!res.ok) return setError(res.error);
       confirmTask(res.task.id, res.task);
+    }, setError, {
+      type: "update",
+      task: { ...task, status, completedAt: status === "completed" ? now().toISOString() : undefined },
     });
   }
 
   function removeTask(task: Task) {
     if (!confirm(`Delete “${task.title}”?`)) return;
     setError(null);
-    startTransition(async () => {
-      applyOptimistic({ type: "remove", id: task.id });
+    void save(async () => {
       const res = await deleteTaskAction(task.id);
       if (!res.ok) return setError(res.error);
       confirmTask(task.id, null);
       setSelectedTaskId(null);
-    });
+    }, setError, { type: "remove", id: task.id });
   }
 
   function submitProject(input: ProjectInput) {
     setProjectError(null);
     const editing = projectModal.mode === "edit" ? projectModal.project : null;
-    startTransition(async () => {
+    void save(async () => {
       const res = editing
         ? await updateProjectAction(editing.id, input)
         : await createProjectAction({ ...input, productId: activeProductId });
@@ -244,12 +254,12 @@ function ProductWorkspace({
         selectProject(res.project.id);
       }
       setProjectModal({ mode: "closed" });
-    });
+    }, setProjectError);
   }
 
   function submitProduct(input: ProductInput) {
     setProjectError(null);
-    startTransition(async () => {
+    void save(async () => {
       const editing = productModal && productModal !== "new" ? productModal : null;
       const res = editing ? await updateProductAction(editing.id, input) : await createProductAction(input);
       if (!res.ok) return setProjectError(res.error);
@@ -260,7 +270,7 @@ function ProductWorkspace({
         selectProject("");
       }
       setProductModal(null);
-    });
+    }, setProjectError);
   }
 
   function selectProduct(id: string) {
@@ -293,13 +303,13 @@ function ProductWorkspace({
     if (!project) return;
     if (!confirm(`Delete “${project.name}” and all of its tasks, goals, and notes?`)) return;
     const nextProject = projectsForProduct.find((p) => p.id !== project.id);
-    startTransition(async () => {
+    void save(async () => {
       const res = await deleteProjectAction(project.id);
       if (!res.ok) return setProjectError(res.error);
       confirmProject(project.id, null);
       selectProject(nextProject?.id ?? "");
       setProjectModal({ mode: "closed" });
-    });
+    }, setProjectError);
   }
 
   return (

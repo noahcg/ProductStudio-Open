@@ -123,6 +123,32 @@ async function openSavedTask(page) {
   await page.getByRole('complementary', { name: 'Selected task' }).getByRole('heading', { name: task, exact: true }).waitFor();
 }
 
+async function verifyWorkspaceEdits(page) {
+  const details = page.getByRole('complementary', { name: 'Selected task' });
+  await details.getByRole('button', { name: 'Edit task' }).click();
+  await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Updated task');
+  await page.locator('form').getByRole('button', { name: 'Save changes' }).click();
+  await details.getByRole('heading', { name: 'Updated task' }).waitFor();
+  page.once('dialog', (dialog) => dialog.accept());
+  await details.getByRole('button', { name: 'Delete task' }).click();
+  await page.getByRole('region', { name: 'Project tasks' }).getByText('No tasks for this project yet.').waitFor();
+
+  const projectSettings = page.getByRole('button', { name: 'Project settings' });
+  await projectSettings.click();
+  await page.getByRole('textbox', { name: 'Project name' }).fill('Updated project');
+  await page.locator('form').getByRole('button', { name: 'Save changes' }).click();
+  await page.getByRole('heading', { name: 'Updated project' }).waitFor();
+  await projectSettings.click();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Delete project', exact: true }).click();
+  await page.getByRole('heading', { name: `${product} has no projects yet` }).waitFor();
+
+  await workspaceNav(page).getByRole('button', { name: `Edit ${product} settings` }).click();
+  await page.getByRole('textbox', { name: 'Product name' }).fill('Updated product');
+  await page.locator('form').getByRole('button', { name: 'Save settings' }).click();
+  await page.getByRole('heading', { name: 'Updated product has no projects yet' }).waitFor();
+}
+
 test('first-run workspace persists across server restarts and stays separate from demo edits', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'product-studio-first-run-'));
   const dataFile = join(dataDir, 'data.json');
@@ -167,6 +193,7 @@ test('first-run workspace persists across server restarts and stays separate fro
         const nav = workspaceNav(page);
         assert.equal(await nav.getByRole('button', { name: demo, exact: true }).count(), 0);
         assert.equal(await nav.getByRole('button', { name: demoEdit, exact: true }).count(), 0);
+        await verifyWorkspaceEdits(page);
       });
     } finally {
       await browser.close();

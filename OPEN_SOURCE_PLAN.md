@@ -15,7 +15,7 @@ The CI workflow runs a headless Chromium check after the production build. It ex
 ## Remaining release work
 
 - [x] **Review the release contents.** Recorded source and favicon provenance and dependency notices. No additional branding or screenshots are in the candidate. [Third-party notices](THIRD_PARTY_NOTICES.md)
-- [x] **Fix the Products page refresh after saves.** Products shows confirmed records while the route refreshes. The production browser check verifies creation without a reload.
+- [x] **Fix the Products page refresh after saves.** Products shows confirmed records while the route refreshes and releases save controls when the write completes. The production browser check verifies creation, edits, and deletions without a reload.
 - [x] **Document optional integrations.** The guide covers credentials, minimum permissions, data sent, and how to disable each service. [Integration guide](docs/integrations.md)
 - [x] **Select and add the MIT license.** [License](LICENSE)
 - [x] **Document contributions and private security reporting.** [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
