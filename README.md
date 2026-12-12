@@ -1,15 +1,32 @@
-# Product Studio open-source release plan
+# Product Studio
 
-Product Studio brings projects, tasks, roadmaps, decisions, spending, and infrastructure signals into one workspace. This repository is the private staging area for a first release people can run for their own projects.
+Product Studio is a local workspace for tracking projects, tasks, roadmaps, decisions, spending, and infrastructure signals.
 
-## First release
+This private repository is preparing the first open-source release. See the [release plan](OPEN_SOURCE_PLAN.md) for the remaining work.
 
-Ship a single-user web app that runs on localhost, starts with an empty workspace, and saves data locally. Offer a separate demo with fully fictional data. Keep GitHub, Vercel, Supabase monitoring, Cloudflare, and OpenAI meeting notes optional. Treat the macOS desktop package and hosted or shared deployment as follow-up work.
+## Run locally
 
-## Work before release
+Install Node.js 20.9 or later. From the checkout, run:
 
-- [ ] **Prepare the source.** Start from a reviewed snapshot of the original app. Preserve required attribution and review fixtures, screenshots, branding, service identifiers, and inherited environment settings. Leave local data, credentials, and build artifacts out of the release. If existing history will be carried over, audit it before import.
-- [ ] **Make first launch usable.** Replace hardcoded owner and product defaults, separate blank and fictional demo data, and make it straightforward to create a first product, project, and task. Document where local data is saved and how to back it up.
-- [ ] **Define supported deployment.** Bind the first release to loopback and document the single-user boundary. For hosted or shared access, add authentication and authorization for workspace data, review persistent storage and Supabase migrations, and protect integration-backed actions. Document what meeting transcription sends to OpenAI and the credentials each integration needs.
-- [ ] **Choose an open-source license.** MIT is a candidate for permissive reuse. Confirm rights to distribute the code and bundled assets, review dependencies and required notices, and add the approved license and attribution. [GitHub’s licensing guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
-- [ ] **Verify and document the release.** Add a clean-clone quickstart, run lint and a production build in CI, and smoke-test a credential-free start, first project and task creation, and persistence after restart. Add contribution and security reporting instructions before the repository goes public.
+```sh
+npm ci
+npm run dev
+```
+
+Open [Product Studio](http://127.0.0.1:3000), go to **Products**, and create a product. Create a project inside it, then add your first task. For a production build, run `npm run build` followed by `npm start`.
+
+The server binds to loopback for single-user local use. Keep it off public networks. Run one server against each data directory.
+
+## Workspace data and demo
+
+The local workspace starts empty. Your first change creates `.product-studio/data.json` in the checkout. To back it up, stop the app and copy that file to a safe location. To restore it, replace the file while the app is stopped. Set `PRODUCT_STUDIO_DATA_DIR` to use a different directory.
+
+To try the fictional demo, copy `.env.example` to `.env.local`, set `DATA_SOURCE=mock`, and restart the server. The demo keeps changes in memory and resets on restart. Set `DATA_SOURCE=local` to return to your saved workspace. You can also set `PRODUCT_STUDIO_OWNER_NAME` to personalize the dashboard greeting.
+
+## Optional integrations
+
+The core workspace runs without credentials. Set integration tokens in `.env.local` and restart the server to enable monitoring. In an existing project’s settings, enter its GitHub `owner/repo` or repository URL. Vercel and Supabase monitoring are configured in product settings. When OpenAI meeting notes are enabled, submitted audio goes to OpenAI for transcription. The transcript and project name go to OpenAI for summarization.
+
+## Checks
+
+Run `npm test`, `npm run lint`, and `npm run build` before submitting changes.

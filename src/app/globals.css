@@ -1,0 +1,277 @@
+@import "tailwindcss";
+
+/*
+  Product Studio — dark premium design system.
+  Tokens are defined as CSS variables (dark default, light override under .light)
+  and exposed to Tailwind via @theme inline so they become utilities like
+  bg-surface, text-muted, border-line, text-accent, etc.
+*/
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 16px;
+}
+
+:root {
+  /* Dark (default) */
+  --bg: #070a12;
+  --bg-elevated: #0b0f1a;
+  --surface: #0f1420;
+  --surface-2: #141a28;
+  --line: #1c2435;
+  --line-strong: #2a3346;
+
+  --fg: #e7eaf0;
+  --muted: #8b93a7;
+  --faint: #5d6577;
+
+  --accent: #7c5cff;
+  --accent-fg: #ffffff;
+  --success: #2dd4a7;
+  --warning: #f5a623;
+  --danger: #f0556e;
+  --info: #4f8cff;
+
+  /* Header wordmark — the card illustration itself stays theme-neutral. */
+  --brand-name-color: #f5f7fa;
+}
+
+.light {
+  /* Light — calm blue-gray paper surfaces. These are intentionally more solid
+     than the atmospheric backdrop so content feels anchored, not glassy. */
+  --bg: #edf2f7;
+  --bg-elevated: #f8fafc;
+  --surface: #f5f7fa;
+  --surface-2: #e6ecf3;
+  --line: rgba(55, 76, 105, 0.20);
+  --line-strong: rgba(44, 66, 94, 0.32);
+
+  --fg: #0b1b2e;
+  --muted: #243f60;
+  --faint: #496989;
+
+  --accent: #6350d8;
+  --accent-fg: #ffffff;
+  --success: #0d936e;
+  --warning: #a86d08;
+  --danger: #c7354d;
+  --info: #315fc9;
+
+  --brand-name-color: #0b1f38;
+}
+
+/* Light mode uses lower-glare materials. Tailwind opacity utilities still apply
+   broadly, so reinforce the main recurring surfaces here. */
+html.light .project-card,
+html.light .bg-surface\/70,
+html.light .bg-surface\/60,
+html.light .bg-surface\/55 {
+  background-color: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: none;
+  box-shadow: 0 18px 44px -34px rgba(31, 49, 74, 0.22);
+}
+
+html.light .bg-surface,
+html.light .bg-surface-2,
+html.light .bg-surface-2\/60,
+html.light .bg-surface-2\/50,
+html.light .bg-surface-2\/45,
+html.light .bg-surface-2\/40 {
+  background-color: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  backdrop-filter: none;
+}
+
+html.light .bg-bg\/80 {
+  background-color: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(18px) saturate(1.08);
+  box-shadow: 0 14px 34px -32px rgba(29, 91, 165, 0.24);
+}
+
+/* The studio mark lives in the app header. Give that region a clean optical
+   field in Light mode instead of letting the atmospheric photo mute its navy
+   and electric-blue contrast. */
+html.light header {
+  background-color: rgba(253, 254, 255, 0.95) !important;
+  border-bottom-color: rgba(64, 96, 146, 0.2);
+  backdrop-filter: blur(24px) saturate(1.02);
+}
+
+/* The white front card in the brand's icon stack needs a little separation
+   from the clean header; keep the wordmark itself on the uncluttered field. */
+html.light .brand-mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -5px;
+  left: -8px;
+  width: 72px;
+  height: 70px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 34% 38%, rgba(255, 255, 255, 0.98) 0 13%, transparent 44%),
+    radial-gradient(ellipse at 50% 52%, rgba(125, 194, 255, 0.58), rgba(205, 231, 255, 0.38) 54%, transparent 75%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.brand-name {
+  color: var(--brand-name-color);
+}
+
+html.light .bg-bg\/55 {
+  background-color: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: none;
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  /* Transparent so the fixed background layers below show through. */
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Base ambient gradient — always painted behind everything (and the sole
+   backdrop when the atmosphere is off or in light theme). Fixed full-screen. */
+.bg-base {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 500px at 12% -8%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 60%),
+    radial-gradient(800px 500px at 92% -10%, color-mix(in srgb, var(--info) 8%, transparent), transparent 55%),
+    var(--bg);
+}
+
+/* The optional ambient color follows the local time of day. */
+.atmosphere {
+  --sky-tint: #6073c9;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  display: none;
+  background: radial-gradient(ellipse at 45% 0%, color-mix(in srgb, var(--sky-tint) 24%, transparent), transparent 65%);
+}
+
+html.tod-sunrise .atmosphere { --sky-tint: #dc9471; }
+html.tod-afternoon .atmosphere { --sky-tint: #599ad5; }
+html.tod-sunset .atmosphere { --sky-tint: #ac79a9; }
+
+html:is(.dark, .light):not(.atmosphere-off) .atmosphere {
+  display: block;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* Thin custom scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Working surfaces share the Products page materials. */
+.app-workspace {
+  --workspace-fill: var(--bg-elevated);
+  --workspace-rail: var(--surface);
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--workspace-fill);
+  overflow-wrap: anywhere;
+}
+
+html:is(.light, .dark):not(.atmosphere-off) .app-workspace {
+  --workspace-fill: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
+  --workspace-rail: color-mix(in srgb, var(--surface) 30%, transparent);
+}
+
+html.dark:not(.atmosphere-off) .app-workspace {
+  --workspace-fill: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
+}
+
+.workspace-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace-main, .workspace-aside {
+  min-width: 0;
+}
+
+.workspace-aside {
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 9px 9px;
+  background: var(--workspace-rail);
+}
+
+.workspace-section {
+  padding: clamp(1rem, 2.1vw, 1.75rem);
+}
+
+.workspace-section + .workspace-section {
+  border-top: 1px solid var(--line);
+}
+
+.workspace-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem clamp(1rem, 2.1vw, 1.75rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-workspace :is(a, button, input, select, textarea, summary):focus-visible,
+.app-dialog :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app-dialog::backdrop {
+  background: rgb(4 9 18 / 65%);
+}
+
+@media (min-width: 980px) {
+  .workspace-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 28%);
+  }
+
+  .workspace-aside {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0 9px 9px 0;
+  }
+}
