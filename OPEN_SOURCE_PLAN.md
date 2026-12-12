@@ -10,9 +10,13 @@ Ship a single-user web app that runs on localhost, starts with an empty workspac
 
 The web snapshot starts from original commit `87bb68a`. It has a blank local workspace, a separate fictional demo, per-project GitHub configuration, loopback defaults, a quickstart, and a CI workflow. Desktop packaging, founder artwork, and the Supabase deployment files are deferred.
 
+The CI workflow runs a headless Chromium check after the production build. It exercises a fresh localhost workspace without integration credentials, verifies that a product, project, and task appear immediately after saving, restarts the server and opens the saved task, then verifies that edits in the fictional demo leave the saved workspace intact.
+
 ## Remaining release work
 
-- [ ] **Review the release contents.** Check attribution for the staged source and icon, and review any additional branding or screenshots proposed for release.
-- [ ] **Document each optional integration.** Include minimum credential permissions and how to disable each service. For a later hosted or shared release, add authentication and workspace authorization, review Supabase migrations and persistent storage, and protect integration-backed actions.
-- [ ] **Choose an open-source license.** MIT is a candidate for permissive reuse. Confirm rights to distribute the code and bundled assets, review dependencies and required notices, and add the approved license and attribution. [GitHub’s licensing guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
-- [ ] **Finish release documentation.** Add contribution and security reporting instructions.
+- [x] **Review the release contents.** Recorded source and favicon provenance and dependency notices. No additional branding or screenshots are in the candidate. [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [x] **Fix the Products page refresh after saves.** Products shows confirmed records while the route refreshes. The production browser check verifies creation without a reload.
+- [x] **Document optional integrations.** The guide covers credentials, minimum permissions, data sent, and how to disable each service. [Integration guide](docs/integrations.md)
+- [x] **Select and add the MIT license.** [License](LICENSE)
+- [x] **Document contributions and private security reporting.** [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
+- [ ] **Approve publication.** Confirm [GitHub Actions](https://github.com/noahcg/ProductStudio-Open/actions) passed on the candidate commit. After approval, make the repository public and enable [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository).

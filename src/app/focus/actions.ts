@@ -2,10 +2,10 @@
 
 import { validateSchedule } from "@/lib/tasks/schedule";
 import { revalidatePath } from "next/cache";
-import type { TaskInput, TaskStatus } from "@/lib/domain";
+import type { Task, TaskInput, TaskStatus } from "@/lib/domain";
 import { createTask, updateTask, deleteTask, setTaskStatus } from "@/lib/data";
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
 function validate(input: TaskInput): string | null {
   if (!input.projectId) return "A project is required.";
@@ -13,29 +13,29 @@ function validate(input: TaskInput): string | null {
   return validateSchedule(input.scheduledDate, input.scheduledTime);
 }
 
-export async function createTaskAction(input: TaskInput): Promise<ActionResult> {
+export async function createTaskAction(input: TaskInput): Promise<ActionResult<{ task: Task }>> {
   const err = validate(input);
   if (err) return { ok: false, error: err };
   try {
-    await createTask(input);
+    const task = await createTask(input);
     revalidatePath("/projects");
     revalidatePath("/focus");
     revalidatePath("/");
-    return { ok: true };
+    return { ok: true, task };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message ?? "Failed to create task." };
   }
 }
 
-export async function updateTaskAction(id: string, input: TaskInput): Promise<ActionResult> {
+export async function updateTaskAction(id: string, input: TaskInput): Promise<ActionResult<{ task: Task }>> {
   const err = validate(input);
   if (err) return { ok: false, error: err };
   try {
-    await updateTask(id, input);
+    const task = await updateTask(id, input);
     revalidatePath("/projects");
     revalidatePath("/focus");
     revalidatePath("/");
-    return { ok: true };
+    return { ok: true, task };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message ?? "Failed to update task." };
   }
@@ -53,13 +53,13 @@ export async function deleteTaskAction(id: string): Promise<ActionResult> {
   }
 }
 
-export async function setTaskStatusAction(id: string, status: TaskStatus): Promise<ActionResult> {
+export async function setTaskStatusAction(id: string, status: TaskStatus): Promise<ActionResult<{ task: Task }>> {
   try {
-    await setTaskStatus(id, status);
+    const task = await setTaskStatus(id, status);
     revalidatePath("/projects");
     revalidatePath("/focus");
     revalidatePath("/");
-    return { ok: true };
+    return { ok: true, task };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message ?? "Failed to update task." };
   }

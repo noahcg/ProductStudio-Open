@@ -85,11 +85,35 @@ export function FocusBoard(props: FocusBoardProps) {
   return <ProductWorkspace key={JSON.stringify([productId, projectId])} {...props} productIdFromUrl={productId} projectIdFromUrl={projectId} />;
 }
 
+function useConfirmedRecords<T extends { id: string }>(serverRecords: T[]) {
+  const [changes, setChanges] = useState(new Map<string, T | null>());
+  if (changes.size === 0) return { records: serverRecords, confirm };
+
+  // A successful action can return before the route renders again. Keep its
+  // result visible until the server snapshot reflects the same change.
+  const records = new Map(serverRecords.map((record) => [record.id, record]));
+  const outstanding = new Map<string, T | null>();
+  for (const [id, saved] of changes) {
+    const current = records.get(id);
+    if (saved === null ? !current : JSON.stringify(saved) === JSON.stringify(current)) continue;
+    outstanding.set(id, saved);
+    if (saved === null) records.delete(id);
+    else records.set(id, saved);
+  }
+  if (outstanding.size !== changes.size) setChanges(outstanding);
+
+  return { records: [...records.values()], confirm };
+
+  function confirm(id: string, saved: T | null) {
+    setChanges((previous) => new Map(previous).set(id, saved));
+  }
+}
+
 function ProductWorkspace({
-  products,
-  projects,
+  products: serverProducts,
+  projects: serverProjects,
   milestones,
-  tasks,
+  tasks: serverTasks,
   appointments,
   health,
   domains,
@@ -98,6 +122,9 @@ function ProductWorkspace({
   productIdFromUrl,
   projectIdFromUrl,
 }: FocusBoardProps & { productIdFromUrl: string | null; projectIdFromUrl: string | null }) {
+  const { records: products, confirm: confirmProduct } = useConfirmedRecords(serverProducts);
+  const { records: projects, confirm: confirmProject } = useConfirmedRecords(serverProjects);
+  const { records: tasks, confirm: confirmTask } = useConfirmedRecords(serverTasks);
   const persistedProductId = useLocalStorageValue(selectedProductStorageKey);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState(projectIdFromUrl ?? "");
@@ -163,6 +190,7 @@ function ProductWorkspace({
         applyOptimistic({ type: "update", task: { ...editing, ...input } });
         const res = await updateTaskAction(editing.id, input);
         if (!res.ok) return setError(res.error);
+        confirmTask(res.task.id, res.task);
       } else {
         applyOptimistic({
           type: "add",
@@ -170,6 +198,7 @@ function ProductWorkspace({
         });
         const res = await createTaskAction(input);
         if (!res.ok) return setError(res.error);
+        confirmTask(res.task.id, res.task);
       }
       close();
     });
@@ -183,7 +212,8 @@ function ProductWorkspace({
         task: { ...task, status, completedAt: status === "completed" ? new Date().toISOString() : undefined },
       });
       const res = await setTaskStatusAction(task.id, status);
-      if (!res.ok) setError(res.error);
+      if (!res.ok) return setError(res.error);
+      confirmTask(res.task.id, res.task);
     });
   }
 
@@ -194,6 +224,7 @@ function ProductWorkspace({
       applyOptimistic({ type: "remove", id: task.id });
       const res = await deleteTaskAction(task.id);
       if (!res.ok) return setError(res.error);
+      confirmTask(task.id, null);
       setSelectedTaskId(null);
     });
   }
@@ -202,14 +233,15 @@ function ProductWorkspace({
     setProjectError(null);
     const editing = projectModal.mode === "edit" ? projectModal.project : null;
     startTransition(async () => {
+      const res = editing
+        ? await updateProjectAction(editing.id, input)
+        : await createProjectAction({ ...input, productId: activeProductId });
+      if (!res.ok) return setProjectError(res.error);
+      confirmProject(res.project.id, res.project);
       if (editing) {
-        const res = await updateProjectAction(editing.id, input);
-        if (!res.ok) return setProjectError(res.error);
         setSelectedId(editing.id);
       } else {
-        const res = await createProjectAction({ ...input, productId: activeProductId });
-        if (!res.ok) return setProjectError(res.error);
-        if (res.projectId) selectProject(res.projectId);
+        selectProject(res.project.id);
       }
       setProjectModal({ mode: "closed" });
     });
@@ -221,9 +253,10 @@ function ProductWorkspace({
       const editing = productModal && productModal !== "new" ? productModal : null;
       const res = editing ? await updateProductAction(editing.id, input) : await createProductAction(input);
       if (!res.ok) return setProjectError(res.error);
-      if (!editing && res.projectId) {
-        setSelectedProductId(res.projectId);
-        setLocalStorageValue(selectedProductStorageKey, res.projectId);
+      confirmProduct(res.product.id, res.product);
+      if (!editing) {
+        setSelectedProductId(res.product.id);
+        setLocalStorageValue(selectedProductStorageKey, res.product.id);
         selectProject("");
       }
       setProductModal(null);
@@ -263,6 +296,7 @@ function ProductWorkspace({
     startTransition(async () => {
       const res = await deleteProjectAction(project.id);
       if (!res.ok) return setProjectError(res.error);
+      confirmProject(project.id, null);
       selectProject(nextProject?.id ?? "");
       setProjectModal({ mode: "closed" });
     });

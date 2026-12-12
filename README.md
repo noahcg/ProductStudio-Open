@@ -25,8 +25,24 @@ To try the fictional demo, copy `.env.example` to `.env.local`, set `DATA_SOURCE
 
 ## Optional integrations
 
-The core workspace runs without credentials. Set integration tokens in `.env.local` and restart the server to enable monitoring. In an existing project’s settings, enter its GitHub `owner/repo` or repository URL. Vercel and Supabase monitoring are configured in product settings. When OpenAI meeting notes are enabled, submitted audio goes to OpenAI for transcription. The transcript and project name go to OpenAI for summarization.
+The core workspace runs without credentials. See the [integration guide](docs/integrations.md) for setup, minimum permissions, what each service receives, and how to turn it off.
 
 ## Checks
 
-Run `npm test`, `npm run lint`, and `npm run build` before submitting changes.
+Run the unit tests, lint, production build, and first-run browser check before submitting changes.
+
+```sh
+npm test
+npm run lint
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+CI installs Chromium and its system dependencies with `npx playwright install --with-deps chromium`. The browser check starts the production build on loopback with integration credentials cleared and a temporary data directory. It verifies that the workspace starts empty, you can create a product, project, and task, and all three are available after restarting the server. It also edits the fictional demo and verifies that the saved workspace is unchanged when you switch back to local mode. The check manages its own server and removes its temporary data when it finishes.
+
+See [Contributing](CONTRIBUTING.md) for changes and bug reports and the [security policy](SECURITY.md) for private reporting.
+
+## License
+
+Product Studio is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency and icon attribution.

@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ProductInput, ProjectInput } from "@/lib/domain";
+import type { Product, ProductInput, Project, ProjectInput } from "@/lib/domain";
 import { createProduct, updateProduct, createProject, updateProject, deleteProject } from "@/lib/data";
 
-export type ProjectActionResult =
-  | { ok: true; projectId?: string }
+type ProjectActionResult<T = object> =
+  | ({ ok: true } & T)
   | { ok: false; error: string };
 
 function validate(input: ProjectInput): string | null {
@@ -24,47 +24,47 @@ function revalidate() {
   revalidatePath("/review");
 }
 
-export async function createProjectAction(input: ProjectInput): Promise<ProjectActionResult> {
+export async function createProjectAction(input: ProjectInput): Promise<ProjectActionResult<{ project: Project }>> {
   const err = validate(input);
   if (err) return { ok: false, error: err };
   try {
     const project = await createProject(input);
     revalidate();
-    return { ok: true, projectId: project.id };
+    return { ok: true, project };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message ?? "Failed to create project." };
   }
 }
 
-export async function createProductAction(input: ProductInput): Promise<ProjectActionResult> {
+export async function createProductAction(input: ProductInput): Promise<ProjectActionResult<{ product: Product }>> {
   if (!input.name.trim()) return { ok: false, error: "Product name is required." };
   try {
     const product = await createProduct(input);
     revalidate();
-    return { ok: true, projectId: product.id };
+    return { ok: true, product };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message ?? "Failed to create product." };
   }
 }
 
-export async function updateProductAction(id: string, input: ProductInput): Promise<ProjectActionResult> {
+export async function updateProductAction(id: string, input: ProductInput): Promise<ProjectActionResult<{ product: Product }>> {
   if (!input.name.trim()) return { ok: false, error: "Product name is required." };
   try {
-    await updateProduct(id, input);
+    const product = await updateProduct(id, input);
     revalidate();
-    return { ok: true, projectId: id };
+    return { ok: true, product };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message ?? "Failed to update product." };
   }
 }
 
-export async function updateProjectAction(id: string, input: ProjectInput): Promise<ProjectActionResult> {
+export async function updateProjectAction(id: string, input: ProjectInput): Promise<ProjectActionResult<{ project: Project }>> {
   const err = validate(input);
   if (err) return { ok: false, error: err };
   try {
-    await updateProject(id, input);
+    const project = await updateProject(id, input);
     revalidate();
-    return { ok: true, projectId: id };
+    return { ok: true, project };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message ?? "Failed to update project." };
   }
