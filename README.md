@@ -17,6 +17,8 @@ Open [Product Studio](http://127.0.0.1:3000), go to **Products**, and create a p
 
 The server binds to loopback for single-user local use. Keep it off public networks. Run one server against each data directory.
 
+The studio background follows your local time when you open the app. To turn it off, open **Settings → Background Atmosphere**.
+
 ## Workspace data and demo
 
 The local workspace starts empty. Your first change creates `.product-studio/data.json` in the checkout. To back it up, stop the app and copy that file to a safe location. To restore it, replace the file while the app is stopped. Set `PRODUCT_STUDIO_DATA_DIR` to use a different directory.

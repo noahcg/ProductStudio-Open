@@ -60,7 +60,7 @@ export function SettingsMenu() {
               <div className="text-sm font-medium text-fg">Background Atmosphere</div>
               <p className="mt-0.5 text-xs text-muted">
                 {mounted && atmosphere
-                  ? "Ambient color changes with the time of day."
+                  ? "The studio background changes with the time of day."
                   : "Plain Product Studio background."}
               </p>
             </div>

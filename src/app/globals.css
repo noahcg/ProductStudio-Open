@@ -157,8 +157,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Base ambient gradient — always painted behind everything (and the sole
-   backdrop when the atmosphere is off or in light theme). Fixed full-screen. */
+/* Keep the base gradient behind the scene and use it alone when disabled. */
 .bg-base {
   position: fixed;
   inset: 0;
@@ -170,23 +169,66 @@ body {
     var(--bg);
 }
 
-/* The optional ambient color follows the local time of day. */
+/* The layout sets the time-of-day class before the page paints. */
 .atmosphere {
-  --sky-tint: #6073c9;
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   display: none;
-  background: radial-gradient(ellipse at 45% 0%, color-mix(in srgb, var(--sky-tint) 24%, transparent), transparent 65%);
+  background: url("/atmosphere-night.webp") center / cover no-repeat;
 }
 
-html.tod-sunrise .atmosphere { --sky-tint: #dc9471; }
-html.tod-afternoon .atmosphere { --sky-tint: #599ad5; }
-html.tod-sunset .atmosphere { --sky-tint: #ac79a9; }
+html.tod-sunrise .atmosphere { background-image: url("/atmosphere-sunrise.webp"); }
+html.tod-afternoon .atmosphere { background-image: url("/atmosphere-afternoon.webp"); }
+html.tod-sunset .atmosphere { background-image: url("/atmosphere-sunset.webp"); }
 
 html:is(.dark, .light):not(.atmosphere-off) .atmosphere {
   display: block;
+}
+
+.atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 75% at 50% -5%, rgba(28, 52, 96, 0.1), transparent 55%),
+    radial-gradient(120% 90% at 50% 115%, rgba(5, 11, 24, 0.62), transparent 70%),
+    linear-gradient(180deg, rgba(5, 11, 24, 0.5) 0%, rgba(5, 11, 24, 0.08) 28%, rgba(5, 11, 24, 0.08) 58%, rgba(5, 11, 24, 0.6) 100%),
+    rgba(5, 11, 24, 0.78);
+}
+
+html.light .atmosphere {
+  filter: saturate(0.88) contrast(0.94) brightness(0.98);
+}
+
+html.light .atmosphere::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(18, 43, 78, 0.80) 0,
+    rgba(18, 43, 78, 0.68) 6.5rem,
+    rgba(18, 43, 78, 0.40) 14rem,
+    rgba(18, 43, 78, 0.12) 19.5rem,
+    transparent 24rem
+  );
+}
+
+html.light:not(.atmosphere-off) .page-heading-title {
+  color: #f7fbff;
+  text-shadow: 0 1px 2px rgba(7, 20, 38, 0.24);
+}
+
+html.light:not(.atmosphere-off) .page-heading-subtitle {
+  color: #dce8f5;
+  text-shadow: 0 1px 2px rgba(7, 20, 38, 0.2);
+}
+
+@media (max-width: 640px) {
+  html.dark .atmosphere::after {
+    background:
+      linear-gradient(180deg, rgba(5, 11, 24, 0.5) 0%, rgba(5, 11, 24, 0.25) 40%, rgba(5, 11, 24, 0.62) 100%),
+      rgba(5, 11, 24, 0.80);
+  }
 }
 
 ::selection {

@@ -1,6 +1,6 @@
 # Third-party notices
 
-The Product Studio source snapshot came from original commit `87bb68a`. The original repository credits Noah Glushien for that history, including the favicon introduced in `5286272`. The staged favicon matches the original SVG. The release contains that favicon and fictional demo data. The original desktop package, founder artwork, and deployment files are outside this release.
+The Product Studio source snapshot came from original commit `87bb68a`. The original repository credits Noah Glushien for that history, including the favicon introduced in `5286272` and the four time-of-day studio backgrounds added in `d1b5442`. The staged favicon and background files match the originals. The release also contains fictional demo data. The original desktop package, founder artwork, and deployment files are outside this release.
 
 Product Studio uses [Lucide](https://lucide.dev/) for interface icons. Lucide includes Feather-derived icons. Retain the [Lucide and Feather notices](LICENSE-LUCIDE) with copies of those icons.
 
