@@ -2,7 +2,7 @@
 
 Product Studio is a local workspace for tracking projects, tasks, roadmaps, decisions, spending, and infrastructure signals.
 
-This private repository is preparing the first open-source release. See the [release plan](OPEN_SOURCE_PLAN.md) for the remaining work.
+See the [release plan](OPEN_SOURCE_PLAN.md) for the scope of the first open-source release.
 
 ## Run locally
 
