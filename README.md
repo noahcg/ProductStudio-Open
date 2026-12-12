@@ -6,14 +6,16 @@ See the [release plan](OPEN_SOURCE_PLAN.md) for the scope of the first open-sour
 
 ## Run locally
 
-Install Node.js 20.9 or later. From the checkout, run:
+Install [Node.js 24 LTS](https://nodejs.org/en/download), the version used in CI. Clone the repository and start the app:
 
 ```sh
+git clone https://github.com/noahcg/ProductStudio-Open.git
+cd ProductStudio-Open
 npm ci
 npm run dev
 ```
 
-Open [Product Studio](http://127.0.0.1:3000), go to **Products**, and create a product. Create a project inside it, then add your first task. For a production build, run `npm run build` followed by `npm start`.
+Open [Product Studio](http://127.0.0.1:3000), go to **Products**, and create a product. Create a project inside it, then add your first task. The local workspace runs without an account or API keys. For a production build, run `npm run build` followed by `npm start`.
 
 The server binds to loopback for single-user local use. Keep it off public networks. Run one server against each data directory.
 
