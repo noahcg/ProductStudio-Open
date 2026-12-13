@@ -12,19 +12,25 @@ const project = 'First Run Project';
 const task = 'First Run Task';
 const demo = 'Field Notes Demo';
 const demoEdit = 'Demo Only Product';
+const packagedCli = process.env.PRODUCT_STUDIO_TEST_CLI;
 
 async function withProductionServer(dataDir, source, run) {
-  // Spawn Next directly so that stopping the child actually stops the server.
+  // Use a different working directory on each package launch to test home-based storage.
+  const cwd = packagedCli ? await mkdtemp(join(dataDir, 'launch-')) : resolve(__dirname, '..');
+  const args = packagedCli
+    ? [packagedCli, source === 'mock' ? 'demo' : 'start', '--port', '0']
+    : [require.resolve('next/dist/bin/next'), 'start', '--hostname', '127.0.0.1', '--port', '0'];
   // Port 0 lets the OS choose an unused loopback port for each run.
-  const server = spawn(process.execPath, [require.resolve('next/dist/bin/next'), 'start', '--hostname', '127.0.0.1', '--port', '0'], {
-    cwd: resolve(__dirname, '..'),
+  const server = spawn(process.execPath, args, {
+    cwd,
     env: {
       ...process.env,
       NODE_ENV: 'production',
       NEXT_TELEMETRY_DISABLED: '1',
       FORCE_COLOR: '0',
       DATA_SOURCE: source,
-      PRODUCT_STUDIO_DATA_DIR: dataDir,
+      ...(packagedCli ? { HOME: dataDir, USERPROFILE: dataDir } : {}),
+      PRODUCT_STUDIO_DATA_DIR: packagedCli ? '' : dataDir,
       // Empty values take precedence over inherited credentials and Next's .env files.
       GITHUB_TOKEN: '',
       GITHUB_MODE: 'off',
@@ -89,6 +95,7 @@ async function visitWorkspace(browser, dataDir, source, run) {
     try {
       const response = await page.goto('/');
       assert.ok(response?.ok(), `Studio did not load in ${source} mode`);
+      if (packagedCli) assert.ok((await page.request.get('/atmosphere-afternoon.webp')).ok(), 'Package is missing public assets');
       await page.getByRole('link', { name: 'Products', exact: true }).click();
       await page.getByRole('heading', { name: 'Products', level: 1 }).waitFor();
       await run(page);
@@ -151,7 +158,7 @@ async function verifyWorkspaceEdits(page) {
 
 test('first-run workspace persists across server restarts and stays separate from demo edits', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'product-studio-first-run-'));
-  const dataFile = join(dataDir, 'data.json');
+  const dataFile = packagedCli ? join(dataDir, '.product-studio', 'data.json') : join(dataDir, 'data.json');
   try {
     const browser = await chromium.launch();
     try {

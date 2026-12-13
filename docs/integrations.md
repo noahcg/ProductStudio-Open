@@ -1,6 +1,6 @@
 # Optional integrations
 
-Copy `.env.example` to `.env.local` and set only the credentials you use. Restart the server after changing environment variables. Keep `DATA_SOURCE=local` for a workspace stored on your machine.
+Set only the credentials you use and restart Product Studio after changing them. In a source checkout, copy `.env.example` to `.env.local` and keep `DATA_SOURCE=local` for your own workspace. With the npm package, set the credentials as environment variables in the terminal or system that launches `product-studio-local`.
 
 ## GitHub
 

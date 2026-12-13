@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
+    "pack:npm": "node scripts/pack-npm.mjs",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint",
     "test": "node tests/task-scheduling.cjs",
-    "test:e2e": "node --test tests/first-run.cjs"
+    "test:e2e": "node --test tests/first-run.cjs",
+    "test:npm": "node scripts/test-npm.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.107.0",
