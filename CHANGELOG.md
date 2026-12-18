@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-18)
 
 - Run a single-user Product Studio workspace on localhost with projects, tasks, roadmaps, decisions, and spending.
 - Save workspace data locally and try a separate fictional demo.

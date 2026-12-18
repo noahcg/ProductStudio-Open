@@ -1,6 +1,6 @@
 # Product Studio open-source release plan
 
-Product Studio brings projects, tasks, roadmaps, decisions, spending, and infrastructure signals into one workspace. This repository is the private staging area for a first release people can run for their own projects.
+Product Studio brings projects, tasks, roadmaps, decisions, spending, and infrastructure signals into one workspace. The first open-source release is available for people to run for their own projects.
 
 ## First release
 
@@ -22,5 +22,5 @@ The CI workflow runs a headless Chromium check after the production build. It ex
 - [x] **Update the dependency baseline.** Upgrade Next.js and its ESLint config to `16.5.1`, refresh affected transitive dependencies, and recommend Node.js 24 LTS in the quickstart. The updated lockfile passed `npm audit`.
 - [x] **Verify the clean checkout.** On Node.js 24, `npm ci` and `npm run dev` started a blank workspace without credentials. The browser walkthrough verified creation, restart persistence, and demo isolation.
 - [x] **Prepare npm distribution.** Build and test the `product-studio-local` tarball and document its launch commands, fictional demo, and home-based data directory.
-- [ ] **Approve publication.** Confirm [GitHub Actions](https://github.com/noahcg/ProductStudio-Open/actions) passed on the candidate commit and review the history and Actions logs that would become public. After approval, make the repository public, enable [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository), verify a signed-out clone, and tag the tested commit `v0.1.0`.
-- [ ] **Approve npm publication.** Verify ownership of `product-studio-local`, publish the tested tarball, and check the registry launch commands from a clean terminal.
+- [x] **Publish the source release.** The candidate passed [GitHub Actions](https://github.com/noahcg/ProductStudio-Open/actions/runs/50321455179). The public repository contains the reviewed history and CI logs, private vulnerability reporting is enabled, and an unauthenticated clone succeeded. [Product Studio v0.1.0](https://github.com/noahcg/ProductStudio-Open/releases/tag/v0.1.0) tags the tested commit.
+- [ ] **Publish to npm.** Authenticate with npm, verify `product-studio-local` is available, publish the tested tarball, and check the registry launch commands from a clean terminal.
