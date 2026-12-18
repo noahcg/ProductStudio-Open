@@ -8,7 +8,13 @@ Product Studio is a local workspace for tracking your products and projects. Pla
 
 ## Run Product Studio
 
-Install [Node.js 24 LTS](https://nodejs.org/en/download). The npm package is being prepared for release. The launch command will be:
+Install [Node.js 24 LTS](https://nodejs.org/en/download). Run the production package from the [v0.1.0 release](https://github.com/noahcg/ProductStudio-Open/releases/tag/v0.1.0):
+
+```sh
+npm exec --yes --package=https://github.com/noahcg/ProductStudio-Open/releases/download/v0.1.0/product-studio-local-0.1.0.tgz -- product-studio-local
+```
+
+The npm registry is processing the package publication. Once it is available there, the shorter launch command will be:
 
 ```sh
 npx product-studio-local
@@ -16,7 +22,7 @@ npx product-studio-local
 
 Open [Product Studio](http://127.0.0.1:3000) and go to **Products**. Create a product, add a project inside it, and create your first task. Use `--port` to choose another port, and stop the server with `Ctrl+C`.
 
-Until the npm release, use the [source quickstart](#development). To test the packaged app from a checkout, run `npm ci` and `npm run pack:npm`, then:
+To test the packaged app from a checkout, run `npm ci` and `npm run pack:npm`, then:
 
 ```sh
 npm exec --package=./build/npm/product-studio-local-0.1.0.tgz -- product-studio-local
@@ -25,10 +31,10 @@ npm exec --package=./build/npm/product-studio-local-0.1.0.tgz -- product-studio-
 ## Try the demo
 
 ```sh
-npx product-studio-local demo
+npm exec --yes --package=https://github.com/noahcg/ProductStudio-Open/releases/download/v0.1.0/product-studio-local-0.1.0.tgz -- product-studio-local demo
 ```
 
-The npm demo will be available at [localhost:3001](http://127.0.0.1:3001) with fictional projects and tasks. Demo changes live in memory and reset when the server stops. To try it from the packed tarball, append `demo` to the `npm exec` command above. When developing from source, run `DATA_SOURCE=mock npm run dev` in a POSIX shell or set `DATA_SOURCE=mock` in `.env.local` before starting the app.
+The demo is available at [localhost:3001](http://127.0.0.1:3001) with fictional projects and tasks. Demo changes live in memory and reset when the server stops. Once the registry package is available, use `npx product-studio-local demo`. When developing from source, run `DATA_SOURCE=mock npm run dev` in a POSIX shell or set `DATA_SOURCE=mock` in `.env.local` before starting the app.
 
 ## Where your data lives
 
